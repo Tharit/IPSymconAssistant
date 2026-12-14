@@ -466,6 +466,7 @@
 
   function handleMessage(data) {
     let parsed;
+    hideTyping();
     try {
       parsed = typeof data === 'string' ? JSON.parse(data) : data;
     } catch (e) {
@@ -484,7 +485,6 @@
       // Ignore messages from other sessions
       return;
     }
-    hideTyping();
     appendMessage(parsed.role.split(':')[0], parsed.text, parsed.question === true, parsed.refs || []);
     if(parsed.role.startsWith('user')) {
         showTyping();

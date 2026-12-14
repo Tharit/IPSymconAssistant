@@ -11,7 +11,7 @@ class TileAssistant extends IPSModule
 
          $this->RegisterPropertyInteger('message', 0);
          $this->RegisterPropertyInteger('log', 0);
-         $this->SetVisualizationType(1);
+         $this->SetVisualizationType(2);
     }
 
     public function ApplyChanges() {
