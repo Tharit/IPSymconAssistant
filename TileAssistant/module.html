@@ -52,10 +52,12 @@
 
   html {
     height: 100%;
+    overscroll-behavior: none; /* no pull-to-refresh / scroll chaining on mobile */
   }
 
   body {
     overflow: hidden;
+    overscroll-behavior: none;
     background: var(--bg);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -79,6 +81,7 @@
     flex-direction: column;
     gap: 10px;
     scroll-behavior: smooth;
+    overscroll-behavior: contain;
   }
 
   #messages::-webkit-scrollbar { width: 4px; }
@@ -474,6 +477,9 @@
       return;
     }
     if(Array.isArray(parsed)) {
+      // An array is a full history snapshot (from 'load'), which the server
+      // broadcasts to every open tile — replace instead of appending.
+      messagesEl.replaceChildren();
       parsed.forEach(handleMessage);
       return;
     }
