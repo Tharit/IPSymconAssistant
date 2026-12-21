@@ -11,6 +11,7 @@ class TileAssistant extends IPSModule
 
          $this->RegisterPropertyInteger('message', 0);
          $this->RegisterPropertyInteger('log', 0);
+         $this->RegisterPropertyInteger('scratchpad', 0);
          $this->SetVisualizationType(2);
     }
 
@@ -69,8 +70,16 @@ class TileAssistant extends IPSModule
         }
     }
 
+    private const SCRATCHPAD_MODULE_ID = '{04DC6651-2CAB-40EE-9307-EF3DF6E4D5D8}';
+
     public function GetVisualizationTile() {
         $module = file_get_contents(__DIR__ . '/module.html');
+        // the scratchpad button is shown only when a TileScratchpad instance is configured
+        $scratchpad = $this->ReadPropertyInteger('scratchpad');
+        if ($scratchpad > 0 && @IPS_InstanceExists($scratchpad)
+            && IPS_GetInstance($scratchpad)['ModuleInfo']['ModuleID'] === self::SCRATCHPAD_MODULE_ID) {
+            $module = str_replace('data-scratchpad-id="0"', 'data-scratchpad-id="' . $scratchpad . '"', $module);
+        }
         return $module;
     }
 }

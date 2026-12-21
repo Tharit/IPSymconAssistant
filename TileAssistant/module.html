@@ -249,12 +249,37 @@
   }
 
   #input-bar {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
     padding: 10px 12px 14px;
     background: var(--bg);
     border-top: 0.5px solid var(--border);
   }
 
+  /* scratchpad button, left of the input; same height as the input pill */
+  #pad-btn {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 0.5px solid var(--border);
+    background: var(--input-bg);
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    transition: background 0.15s, transform 0.1s;
+  }
+  #pad-btn[hidden] { display: none; }
+  #pad-btn:hover { background: var(--surface-alt); color: var(--text); }
+  #pad-btn:active { transform: scale(0.93); }
+
   #input-inner {
+    flex: 1;
+    min-width: 0;
     display: flex;
     align-items: flex-end;
     gap: 8px;
@@ -314,9 +339,12 @@
 </style>
 </head>
 <body>
-<div id="app">
+<div id="app" data-scratchpad-id="0">
   <div id="messages" role="log" aria-live="polite" aria-label="Chat messages"></div>
   <div id="input-bar">
+    <button id="pad-btn" hidden aria-label="Open scratchpad" title="Scratchpad">
+      <i class="fa-light fa-file-lines" aria-hidden="true"></i>
+    </button>
     <div id="input-inner">
       <textarea id="msg-input" rows="1" placeholder="Type a message…" aria-label="Message input"></textarea>
       <button id="send-btn" aria-label="Send message">
@@ -517,6 +545,14 @@
   }
 
   sendBtn.addEventListener('click', submit);
+
+  // Scratchpad button: set by the module (data-scratchpad-id) when a scratchpad is configured.
+  const scratchpadId = Number(document.getElementById('app').dataset.scratchpadId) || 0;
+  const padBtn = document.getElementById('pad-btn');
+  if (scratchpadId > 0 && typeof openObject === 'function') {
+    padBtn.hidden = false;
+    padBtn.addEventListener('click', function () { openObject(scratchpadId); });
+  }
 
   inputEl.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && !e.shiftKey) {

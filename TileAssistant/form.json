@@ -9,6 +9,11 @@
             "name": "log",
             "type": "SelectVariable",
             "caption": "Message log variable"
+        },
+        {
+            "name": "scratchpad",
+            "type": "SelectInstance",
+            "caption": "Scratchpad (optional, shows a button next to the input)"
         }
     ]
 }
