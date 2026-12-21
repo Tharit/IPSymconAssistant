@@ -175,7 +175,9 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-    max-width: min(72%, 560px);
+    /* up to the full width next to the avatar (28px avatar + 8px gap) */
+    max-width: calc(100% - 36px);
+    min-width: 0;
     width: fit-content;
   }
   .bubble-row.user .bubble-col { align-items: flex-end; }
@@ -453,13 +455,9 @@
       col.appendChild(chipsRow);
     }
 
-    if (role === 'user') {
-      row.appendChild(col);
-      row.appendChild(avatar);
-    } else {
-      row.appendChild(avatar);
-      row.appendChild(col);
-    }
+    // always avatar first; .bubble-row.user (row-reverse) mirrors it to [message][avatar] on the right
+    row.appendChild(avatar);
+    row.appendChild(col);
 
     messagesEl.appendChild(row);
     scrollToBottom();
