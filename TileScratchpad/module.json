@@ -1,0 +1,12 @@
+{
+	"id": "{04DC6651-2CAB-40EE-9307-EF3DF6E4D5D8}",
+	"name": "TileScratchpad",
+	"type": 3,
+	"vendor": "MK",
+	"aliases": ["Scratchpad"],
+	"parentRequirements": [],
+	"childRequirements": [],
+	"implemented": [],
+	"prefix": "Scratchpad",
+    "url": "https://github.com/tharit/IPSymconTileAssistant"
+}

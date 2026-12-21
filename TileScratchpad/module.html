@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scratchpad</title>
+<style>
+  /* Same palette as the chat tile. Everything is set explicitly on our own elements, so styles
+     injected by the visualization cannot leave text unreadable. */
+  :root {
+    --bg: #f5f5f3;
+    --surface: #ffffff;
+    --surface-alt: #f0eeea;
+    --border: rgba(0,0,0,0.1);
+    --text: #1a1a18;
+    --text-muted: #6b6b68;
+    --link: #3c3489;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1a18;
+      --surface: #242422;
+      --surface-alt: #2c2c2a;
+      --border: rgba(255,255,255,0.1);
+      --text: #f0eeea;
+      --text-muted: #888780;
+      --link: #cecbf6;
+    }
+  }
+
+  html, body { background: var(--bg); color: var(--text); }
+  body { margin: 0; }
+
+  #pad {
+    box-sizing: border-box;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 16px 16px 32px;
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+  #pad *, #pad *::before, #pad *::after { box-sizing: border-box; color: inherit; }
+
+  #pad header { margin-bottom: 14px; padding-bottom: 10px; border-bottom: 0.5px solid var(--border); }
+  #pad h1.page-title { margin: 0; font-size: 22px; line-height: 1.3; font-weight: 600; }
+  #pad .updated { margin-top: 2px; font-size: 12px; color: var(--text-muted); }
+
+  #pad .empty { padding: 48px 0; text-align: center; color: var(--text-muted); }
+
+  /* rendered markdown */
+  #content > :first-child { margin-top: 0; }
+  #content h1, #content h2, #content h3, #content h4, #content h5, #content h6 {
+    margin: 1.4em 0 0.5em; line-height: 1.3; font-weight: 600;
+  }
+  #content h1 { font-size: 20px; }
+  #content h2 { font-size: 18px; }
+  #content h3 { font-size: 16px; }
+  #content h4, #content h5, #content h6 { font-size: 15px; color: var(--text-muted); }
+  #content p, #content ul, #content ol, #content pre, #content blockquote, #content table { margin: 0 0 0.9em; }
+  #content ul, #content ol { padding-left: 1.4em; }
+  #content li { margin: 0.2em 0; }
+  #content li > p { margin: 0; }
+  #content li.task { list-style: none; margin-left: -1.4em; }
+  #content li.task input { width: 1.05em; height: 1.05em; margin: 0 0.4em 0 0; vertical-align: -0.12em; accent-color: var(--text); }
+  #content a { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
+  #content strong { font-weight: 600; }
+  #content hr { border: 0; border-top: 0.5px solid var(--border); margin: 1.4em 0; }
+  #content blockquote { margin-left: 0; padding: 2px 0 2px 12px; border-left: 3px solid var(--border); color: var(--text-muted); }
+  #content code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em;
+    background: var(--surface-alt); border-radius: 4px; padding: 0.1em 0.35em;
+  }
+  #content pre { background: var(--surface-alt); border-radius: 8px; padding: 10px 12px; overflow-x: auto; }
+  #content pre code { background: none; padding: 0; font-size: 13px; }
+  #content table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: 14px; }
+  #content th, #content td { border: 0.5px solid var(--border); padding: 6px 10px; text-align: left; vertical-align: top; }
+  #content th { background: var(--surface-alt); font-weight: 600; }
+  #content tr:nth-child(even) td { background: var(--surface); }
+</style>
+</head>
+<body>
+<div id="pad">
+  <header id="header" hidden>
+    <h1 class="page-title" id="title"></h1>
+    <div class="updated" id="updated"></div>
+  </header>
+  <div id="content"></div>
+  <div class="empty" id="empty">The scratchpad is empty.</div>
+</div>
+
+<script>
+(function () {
+  const headerEl = document.getElementById('header');
+  const titleEl = document.getElementById('title');
+  const updatedEl = document.getElementById('updated');
+  const contentEl = document.getElementById('content');
+  const emptyEl = document.getElementById('empty');
+
+  function formatUpdated(unix) {
+    if (!unix) return '';
+    const d = new Date(unix * 1000);
+    const sameDay = d.toDateString() === new Date().toDateString();
+    const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return 'Updated ' + (sameDay ? time : d.toLocaleDateString([], { day: 'numeric', month: 'short' }) + ', ' + time);
+  }
+
+  function handleMessage(data) {
+    let page;
+    try {
+      page = typeof data === 'string' ? JSON.parse(data) : data;
+    } catch (e) {
+      return;
+    }
+    if (!page || typeof page !== 'object') return;
+
+    const html = typeof page.html === 'string' ? page.html : '';
+    const title = typeof page.title === 'string' ? page.title : '';
+    const isEmpty = html.trim() === '' && title === '';
+
+    titleEl.textContent = title;
+    updatedEl.textContent = formatUpdated(page.updated);
+    headerEl.hidden = isEmpty;
+    // html is the module's own safe-mode render (no raw HTML, no images, filtered links)
+    contentEl.innerHTML = html;
+    emptyEl.hidden = !isEmpty;
+    window.scrollTo(0, 0);
+  }
+
+  window.handleMessage = handleMessage;
+})();
+</script>
+</body>
+</html>
